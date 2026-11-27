@@ -98,7 +98,8 @@ Attendify/
 ├── package.json                  Scripts and runtime/development dependencies
 ├── vite.config.js                React plugin and local API proxy
 ├── server/
-│   └── index.js                  Express routes, auth middleware, MongoDB setup
+│   ├── index.js                  Express routes and auth middleware
+│   └── database.js               MongoDB connection, indexes, and database selection
 ├── public/                       Static icons and favicon
 └── src/
     ├── main.jsx                  React root and StrictMode
@@ -113,7 +114,7 @@ Attendify/
         └── management/           Super Admin approval portal and API
 ```
 
-`src/main.jsx` mounts the application. `App.jsx` keeps the active profile in React state and chooses the portal using conditional rendering; there is no URL-based route table. Each API helper is colocated with its role’s client components. The Express application and its MongoDB connection are implemented in `server/index.js`.
+`src/main.jsx` mounts the application. `App.jsx` keeps the active profile in React state and chooses the portal using conditional rendering; there is no URL-based route table. Each API helper is colocated with its role’s client components. Express routes and MongoDB persistence are kept in separate backend modules: `server/index.js` owns the API, while `server/database.js` owns the MongoDB connection and indexes.
 
 ## 5. Design and interaction model
 
@@ -286,6 +287,8 @@ API_PORT=3001
 CLIENT_ORIGIN=http://localhost:5173
 ```
 
+For deployment, configure these values as environment variables in the backend service rather than relying on a local MongoDB instance. Set `MONGODB_URI` to the separately provisioned MongoDB service and `MONGODB_DATABASE` to the database name for that deployment; do not put credentials in frontend variables or source control. Set `CLIENT_ORIGIN` to the exact Vercel site origin (for example, `https://your-project.vercel.app`); multiple origins can be comma-separated. You may set it to `*` temporarily during setup, but replace that with the exact production origin before launch. Keep the frontend and API on the same origin with an `/api` reverse proxy, or configure the frontend API origin and `CLIENT_ORIGIN` together if they are hosted separately. The frontend layout and API routes do not need to change to use a deployment database.
+
 Optional environment-provisioned Super Admin credentials:
 
 ```dotenv
@@ -311,11 +314,11 @@ The Vite development proxy currently targets `http://localhost:3001`. If `API_PO
 
 | Variable | Required/default | Description |
 | --- | --- | --- |
-| `MONGODB_URI` | Required for persisted API workflows | MongoDB connection URI. Without it, storage-backed API endpoints return `503`. |
-| `MONGODB_DATABASE` | `attendify` | Database name. |
+| `MONGODB_URI` | Required for persisted API workflows | Backend-only MongoDB connection URI, including the managed database host and authentication. Without it, storage-backed API endpoints return `503`. |
+| `MONGODB_DATABASE` | `attendify` | Database name selected by the backend, kept separate from the connection URI so deployments can target their own database. |
 | `JWT_SECRET` | Required for authentication | Signs/verifies role-bearing JWTs. The server does not define a safe production default. |
 | `API_PORT` | `3001` | Express listening port. |
-| `CLIENT_ORIGIN` | `http://localhost:5173` | Allowed CORS origin. |
+| `CLIENT_ORIGIN` | `http://localhost:5173` | Allowed CORS origin(s), comma-separated. Set this to the Vercel site origin in production; `*` is for temporary setup only. |
 | `SUPER_ADMIN_EMAIL` | Optional | Email for the environment-provisioned Super Admin login path. |
 | `SUPER_ADMIN_PASSWORD` | Optional | Password for the environment-provisioned Super Admin login path. |
 

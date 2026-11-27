@@ -3,26 +3,37 @@ import bcrypt from "bcryptjs";
 import cors from "cors";
 import express from "express";
 import jwt from "jsonwebtoken";
-import { MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
+import {
+  connectDatabase,
+  getDatabase as getConnectedDatabase,
+} from "./database.js";
 
 const process = globalThis.process ?? { env: {} };
 
 const app = express();
 const port = Number(process.env.API_PORT || 3001);
 const tokenSecret = process.env.JWT_SECRET;
-const mongoUri = process.env.MONGODB_URI;
-const databaseName = process.env.MONGODB_DATABASE || "attendify";
 const superAdminEmail = String(process.env.SUPER_ADMIN_EMAIL || "")
   .trim()
   .toLowerCase();
 const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || "";
-const mongoClient = mongoUri ? new MongoClient(mongoUri) : null;
-let database = null;
+const clientOriginSetting = String(
+  process.env.CLIENT_ORIGIN || "http://localhost:5173",
+).trim();
+const clientOrigins =
+  clientOriginSetting === "*"
+    ? "*"
+    : clientOriginSetting
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean);
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+app.use(cors({ origin: clientOrigins }));
 app.use(express.json({ limit: "10mb" }));
 
 const getDatabase = (response) => {
+  const database = getConnectedDatabase();
   if (!database) {
     response.status(503).json({
       error:
@@ -206,7 +217,7 @@ const requireStudent = (request, response, next) => {
 };
 
 app.get("/api/health", (_request, response) => {
-  response.json({ api: "ready", database: Boolean(database) });
+  response.json({ api: "ready", database: Boolean(getConnectedDatabase()) });
 });
 
 app.post("/api/teachers/register", async (request, response) => {
@@ -1121,54 +1132,4 @@ app.listen(port, () => {
   console.log(`Attendify API listening on http://localhost:${port}`);
 });
 
-if (mongoClient) {
-  mongoClient
-    .connect()
-    .then((client) => {
-      database = client.db(databaseName);
-      return Promise.all([
-        database
-          .collection("teachers")
-          .createIndex({ email: 1 }, { unique: true }),
-        database
-          .collection("teachers")
-          .createIndex({ employeeId: 1 }, { unique: true }),
-        database
-          .collection("teacherWorkspaces")
-          .createIndex({ teacherId: 1 }, { unique: true }),
-        database
-          .collection("students")
-          .createIndex({ email: 1 }, { unique: true }),
-        database
-          .collection("adminAccounts")
-          .createIndex({ email: 1 }, { unique: true }),
-        database
-          .collection("managementAccounts")
-          .createIndex({ email: 1 }, { unique: true }),
-        database.collection("managementAccounts").createIndex(
-          { role: 1 },
-          {
-            unique: true,
-            partialFilterExpression: { role: "superadmin" },
-          },
-        ),
-        database
-          .collection("students")
-          .createIndex({ studentId: 1 }, { unique: true, sparse: true }),
-        database
-          .collection("students")
-          .createIndex({ enrollmentNumber: 1 }, { unique: true, sparse: true }),
-        database
-          .collection("students")
-          .createIndex({ rollNumber: 1 }, { unique: true, sparse: true }),
-      ]);
-    })
-    .then(() => console.log(`MongoDB connected to ${databaseName}`))
-    .catch((error) =>
-      console.error("MongoDB connection failed:", error.message),
-    );
-} else {
-  console.warn(
-    "MONGODB_URI is not set; API endpoints requiring storage will return 503.",
-  );
-}
+void connectDatabase();
