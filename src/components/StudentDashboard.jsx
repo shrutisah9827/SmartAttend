@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import ChangePasswordTab from './students/ChangePasswordTab'
 import TeacherAssignmentTab from './students/TeacherAssignmentTab'
 import StudentProfileActions, { StudentProfileSettingsModal } from './students/StudentProfileActions'
@@ -109,21 +109,6 @@ const defaultProfile = {
   },
 }
 
-const statCards = [
-  { label: 'Overall Attendance', value: '80%', accent: 'purple', progress: 80 },
-  { label: 'Total Classes', value: '5', accent: 'neutral', bold: true },
-  { label: 'Present', value: '4', accent: 'green', badge: '✓' },
-  { label: 'Absent', value: '1', accent: 'red', badge: '×' },
-]
-
-const records = [
-  { date: '10/03/2026', subject: 'Algorithm Design', status: 'Present', time: '11:05:00' },
-  { date: '09/03/2026', subject: 'Database Management', status: 'Present', time: '14:03:00' },
-  { date: '08/03/2026', subject: 'Data Structures', status: 'Absent', time: '-' },
-  { date: '07/03/2026', subject: 'Algorithm Design', status: 'Present', time: '09:02:00' },
-  { date: '06/03/2026', subject: 'Database Management', status: 'Present', time: '14:01:00' },
-]
-
 const sessionalMarks = [
   { exam: 'Sessional Test 1', score: '82/100', date: 'Jan 2026' },
   { exam: 'Sessional Test 2', score: '90/100', date: 'Mar 2026' },
@@ -157,8 +142,6 @@ const semesterMarks = [
   { exam: 'Semester 5', grade: 'A', sgpa: '8.9', cgpa: '8.7' },
   { exam: 'Semester 6', grade: 'A+', sgpa: '9.2', cgpa: '8.9' },
 ]
-
-const monthlyTrend = [72, 78, 80, 82, 87, 79, 85, 90, 88, 84, 91, 80]
 
 function Icon({ name, className = '' }) {
   const props = {
@@ -369,7 +352,7 @@ function StudentDashboard({ student = defaultProfile, onBack }) {
   const [profileImage, setProfileImage] = useState(() => {
     try {
       return localStorage.getItem('attendify_student_image') || student?.profileImage || ''
-    } catch (error) {
+    } catch {
       return student?.profileImage || ''
     }
   })
@@ -401,22 +384,6 @@ function StudentDashboard({ student = defaultProfile, onBack }) {
     reason: '',
   })
   const [gatePassNotice, setGatePassNotice] = useState('')
-
-  useEffect(() => {
-    setLiveStudent(student)
-
-    try {
-      const savedImage = localStorage.getItem('attendify_student_image')
-      if (savedImage) {
-        setProfileImage(savedImage)
-        return
-      }
-    } catch (error) {
-      // ignore local storage issues in restricted environments
-    }
-
-    setProfileImage(student?.profileImage || '')
-  }, [student])
 
   const studentData = useMemo(
     () => ({
@@ -466,7 +433,7 @@ function StudentDashboard({ student = defaultProfile, onBack }) {
       } else {
         localStorage.removeItem('attendify_student_image')
       }
-    } catch (error) {
+    } catch {
       // ignore local storage issues in restricted environments
     }
   }
@@ -476,7 +443,7 @@ function StudentDashboard({ student = defaultProfile, onBack }) {
       const raw = localStorage.getItem('attendify_gatepasses')
       const parsed = raw ? JSON.parse(raw) : []
       return Array.isArray(parsed) ? parsed : []
-    } catch (error) {
+    } catch {
       return []
     }
   }
@@ -486,7 +453,7 @@ function StudentDashboard({ student = defaultProfile, onBack }) {
       const raw = localStorage.getItem('attendify_feedbacks')
       const parsed = raw ? JSON.parse(raw) : []
       return Array.isArray(parsed) ? parsed : []
-    } catch (error) {
+    } catch {
       return []
     }
   }
@@ -496,7 +463,7 @@ function StudentDashboard({ student = defaultProfile, onBack }) {
       const raw = localStorage.getItem('attendify_grievances')
       const parsed = raw ? JSON.parse(raw) : []
       return Array.isArray(parsed) ? parsed : []
-    } catch (error) {
+    } catch {
       return []
     }
   }
@@ -710,131 +677,6 @@ function StudentDashboard({ student = defaultProfile, onBack }) {
         </div>
       </div>
     </>
-  )
-
-  const renderOverview = () => (
-    <>
-      <div className="stats-grid">
-        {statCards.map((card) => (
-          <div key={card.label} className="stat-card">
-            <div className="stat-text">{card.label}</div>
-            <div className="stat-body">
-              <div className={`stat-value ${card.accent}`}>{card.value}</div>
-              {card.label !== 'Overall Attendance' && card.label !== 'Total Classes' ? (
-                <div className={`mini-badge ${card.accent}`}>
-                  <Icon name={card.badge === '✓' ? 'check' : 'close'} className="mini-badge-icon" />
-                </div>
-              ) : (
-                <div className="mini-icon-wrap">
-                  {card.label === 'Overall Attendance' ? <Icon name="trend" className="mini-icon" /> : <Icon name="calendar" className="mini-icon" />}
-                </div>
-              )}
-            </div>
-            {card.label === 'Overall Attendance' && <div className="progress-bar"><span style={{ width: `${card.progress}%` }} /></div>}
-          </div>
-        ))}
-      </div>
-
-      <div className="attendance-panel">
-        <div className="panel-header-row">
-          <h3>Mark Your Attendance</h3>
-          <div className="qr-box"><Icon name="qr" className="qr-icon" /></div>
-        </div>
-        <p>Scan QR code to mark your attendance for today&apos;s class</p>
-      </div>
-
-      <div className="tab-row">
-        {['Overview', 'Attendance Records', 'Analytics', 'Profile'].map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={activeTab === tab ? 'tab-button active' : 'tab-button'}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      <div className="chart-panel">
-        <h3>Monthly Attendance Trend</h3>
-        <div className="line-chart-wrap">
-          <svg viewBox="0 0 760 260" className="trend-svg" preserveAspectRatio="none">
-            {[0, 25, 50, 75, 100].map((tick) => (
-              <g key={tick}>
-                <line x1="60" y1={220 - (tick * 1.8)} x2="730" y2={220 - (tick * 1.8)} className="grid-line" />
-                <text x="18" y={224 - (tick * 1.8)} className="chart-label-small">{tick}</text>
-              </g>
-            ))}
-
-            {['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'].map((label, index) => (
-              <g key={label}>
-                <line x1={80 + (index * 125)} y1="220" x2={80 + (index * 125)} y2="20" className="grid-line" />
-                <text x={80 + (index * 125) - 14} y="245" className="chart-label-x">{label}</text>
-              </g>
-            ))}
-
-            <polyline
-              points={monthlyTrend
-                .map((value, index) => `${80 + (index * 125)},${220 - (value * 1.6)}`)
-                .join(' ')}
-              className="trend-line"
-            />
-
-            {monthlyTrend.map((value, index) => (
-              <circle key={`${value}-${index}`} cx={80 + (index * 125)} cy={220 - (value * 1.6)} r="4" className="trend-dot" />
-            ))}
-          </svg>
-          <div className="chart-legend">
-            <span className="legend-dot blue" /> Attendance %
-          </div>
-        </div>
-      </div>
-
-      <div className="mini-grid">
-        <div className="mini-stat">
-          <div className="mini-label">Best Month</div>
-          <div className="mini-number green">October</div>
-          <div className="mini-hint">92% attendance</div>
-        </div>
-        <div className="mini-stat">
-          <div className="mini-label">Average Attendance</div>
-          <div className="mini-number">88.5%</div>
-          <div className="mini-hint">Last 6 months</div>
-        </div>
-        <div className="mini-stat">
-          <div className="mini-label">Attendance Goal</div>
-          <div className="mini-number green">75%</div>
-          <div className="mini-hint">Goal achieved</div>
-        </div>
-      </div>
-    </>
-  )
-
-  const renderAttendanceRecords = () => (
-    <div className="table-panel">
-      <h3>Recent Attendance Records</h3>
-      <div className="records-table">
-        <div className="table-head row">
-          <span>Date</span>
-          <span>Subject</span>
-          <span>Status</span>
-          <span>Marked At</span>
-        </div>
-        {records.map((record) => (
-          <div key={`${record.date}-${record.subject}`} className="table-row row">
-            <span>{record.date}</span>
-            <span>{record.subject}</span>
-            <span>
-              <span className={record.status === 'Present' ? 'status pill-present' : 'status pill-absent'}>
-                {record.status === 'Present' ? '✓ Present' : '✕ Absent'}
-              </span>
-            </span>
-            <span>{record.time}</span>
-          </div>
-        ))}
-      </div>
-    </div>
   )
 
   const renderAnalytics = () => (

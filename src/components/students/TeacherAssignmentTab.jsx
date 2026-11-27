@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 const defaultAssignments = [
   {
@@ -41,7 +41,7 @@ const readStoredAssignments = () => {
     const raw = localStorage.getItem('attendify_assignments')
     const parsed = raw ? JSON.parse(raw) : []
     return Array.isArray(parsed) ? parsed : []
-  } catch (error) {
+  } catch {
     return []
   }
 }
@@ -51,7 +51,7 @@ const readStoredSubmissions = () => {
     const raw = localStorage.getItem('attendify_assignment_submissions')
     const parsed = raw ? JSON.parse(raw) : []
     return Array.isArray(parsed) ? parsed : []
-  } catch (error) {
+  } catch {
     return []
   }
 }
@@ -105,23 +105,17 @@ const getStudentSubjects = (student = {}) => {
 }
 
 export default function TeacherAssignmentTab({ student }) {
-  const [assignments, setAssignments] = useState([])
+  const [assignments] = useState(() => {
+    const storedAssignments = readStoredAssignments()
+    if (storedAssignments.length > 0) return storedAssignments
+    localStorage.setItem('attendify_assignments', JSON.stringify(defaultAssignments))
+    return defaultAssignments
+  })
   const [selectedAssignmentId, setSelectedAssignmentId] = useState('')
   const [responseText, setResponseText] = useState('')
   const [uploadedFile, setUploadedFile] = useState(null)
   const [fileError, setFileError] = useState('')
   const [notice, setNotice] = useState('')
-
-  useEffect(() => {
-    const storedAssignments = readStoredAssignments()
-    const nextAssignments = storedAssignments.length > 0 ? storedAssignments : defaultAssignments
-
-    if (!storedAssignments.length) {
-      localStorage.setItem('attendify_assignments', JSON.stringify(defaultAssignments))
-    }
-
-    setAssignments(nextAssignments)
-  }, [])
 
   const studentSubjects = useMemo(() => getStudentSubjects(student), [student])
 

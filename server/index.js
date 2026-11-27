@@ -35,29 +35,53 @@ const getDatabase = (response) => {
 
 const publicTeacher = (teacher) => {
   if (!teacher) return null;
-  const { passwordHash, ...profile } = teacher;
+  const {
+    passwordHash,
+    password,
+    passwordSalt,
+    currentPassword,
+    ...profile
+  } = teacher;
   void passwordHash;
+  void password;
+  void passwordSalt;
+  void currentPassword;
   return { ...profile, id: String(profile._id), _id: undefined };
 };
 
 const publicStudent = (student) => {
   if (!student) return null;
-  const { passwordHash, ...profile } = student;
+  const {
+    passwordHash,
+    password,
+    passwordSalt,
+    currentPassword,
+    ...profile
+  } = student;
   void passwordHash;
+  void password;
+  void passwordSalt;
+  void currentPassword;
   return { ...profile, id: String(profile._id), _id: undefined };
 };
 
 const publicAdmin = (admin) => {
   if (!admin) return null;
-  const { passwordHash, ...profile } = admin;
+  const { passwordHash, password, passwordSalt, currentPassword, ...profile } = admin;
   void passwordHash;
+  void password;
+  void passwordSalt;
+  void currentPassword;
   return { ...profile, id: String(profile._id), _id: undefined };
 };
 
 const publicManagement = (management) => {
   if (!management) return null;
-  const { passwordHash, ...profile } = management;
+  const { passwordHash, password, passwordSalt, currentPassword, ...profile } = management;
   void passwordHash;
+  void password;
+  void passwordSalt;
+  void currentPassword;
   return { ...profile, id: String(profile._id), _id: undefined };
 };
 
@@ -300,7 +324,7 @@ app.put("/api/teachers/me", requireTeacher, async (request, response) => {
   }
   const teachers = db.collection("teachers");
   const duplicate = await teachers.findOne({
-    email,
+    $or: [{ email }, { employeeId: String(profile.employeeId || "").trim() }],
     _id: { $ne: request.teacherId },
   });
   if (duplicate)
@@ -400,8 +424,26 @@ app.post("/api/students/register", async (request, response) => {
     });
   }
 
+  const {
+    id,
+    _id,
+    passwordHash: submittedPasswordHash,
+    passwordSalt,
+    password: submittedPassword,
+    role,
+    currentPassword,
+    ...safePayload
+  } = studentPayload;
+  void id;
+  void _id;
+  void submittedPasswordHash;
+  void passwordSalt;
+  void submittedPassword;
+  void role;
+  void currentPassword;
+
   const document = {
-    ...studentPayload,
+    ...safePayload,
     email,
     fullName,
     name: fullName,
@@ -483,7 +525,27 @@ app.put("/api/students/me", requireStudent, async (request, response) => {
   if (!db) return;
 
   const payload = request.body || {};
-  const updateValues = { ...payload, updatedAt: new Date() };
+  const {
+    id,
+    _id,
+    passwordHash,
+    passwordSalt,
+    role,
+    updatedBy,
+    currentPassword,
+    password,
+    ...safePayload
+  } = payload;
+  void id;
+  void _id;
+  void passwordHash;
+  void passwordSalt;
+  void role;
+  void updatedBy;
+  void currentPassword;
+  void password;
+
+  const updateValues = { ...safePayload, updatedAt: new Date() };
   const email = String(payload.email || "")
     .trim()
     .toLowerCase();
@@ -525,10 +587,12 @@ app.put("/api/students/me", requireStudent, async (request, response) => {
   delete updateValues.currentPassword;
   delete updateValues.password;
 
-  const existing = await db.collection("students").findOne({
-    email: updateValues.email,
-    _id: { $ne: request.studentId },
-  });
+  const existing = updateValues.email
+    ? await db.collection("students").findOne({
+        email: updateValues.email,
+        _id: { $ne: request.studentId },
+      })
+    : null;
 
   if (existing) {
     return response.status(409).json({
@@ -660,6 +724,12 @@ app.get("/api/admin/students", requireAdmin, async (_request, response) => {
   const students = await db
     .collection("students")
     .find({})
+    .project({
+      passwordHash: 0,
+      password: 0,
+      passwordSalt: 0,
+      currentPassword: 0,
+    })
     .sort({ updatedAt: -1, createdAt: -1 })
     .toArray();
   return response.json({
@@ -810,6 +880,9 @@ app.patch(
       });
     }
 
+    if (!ObjectId.isValid(request.params.id)) {
+      return response.status(400).json({ error: "Invalid admin request ID." });
+    }
     const adminId = new ObjectId(request.params.id);
     const result = await db
       .collection("adminAccounts")
@@ -1081,13 +1154,13 @@ if (mongoClient) {
         ),
         database
           .collection("students")
-          .createIndex({ studentId: 1 }, { unique: true }),
+          .createIndex({ studentId: 1 }, { unique: true, sparse: true }),
         database
           .collection("students")
-          .createIndex({ enrollmentNumber: 1 }, { unique: true }),
+          .createIndex({ enrollmentNumber: 1 }, { unique: true, sparse: true }),
         database
           .collection("students")
-          .createIndex({ rollNumber: 1 }, { unique: true }),
+          .createIndex({ rollNumber: 1 }, { unique: true, sparse: true }),
       ]);
     })
     .then(() => console.log(`MongoDB connected to ${databaseName}`))
