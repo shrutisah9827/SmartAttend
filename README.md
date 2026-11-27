@@ -1,6 +1,6 @@
 # Attendify
 
-Attendify is a React and Express prototype for a multi-role academic portal focused on QR-assisted attendance and campus workflows. It includes student, faculty, administrator, and Super Admin experiences, with MongoDB-backed authentication and a limited set of persisted records.
+Attendify is a multi-role academic portal focused on QR-assisted attendance and campus workflows. It includes student, faculty, administrator, and Super Admin experiences, with MongoDB-backed authentication and a limited set of persisted records.
 
 > **Prototype status:** QR scanning and attendance capture are not connected end-to-end. Several student and admin sections display sample data or store records only in the current browser. See the project guide for the implemented scope and limitations.
 
