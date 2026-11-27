@@ -1,0 +1,306 @@
+.student-profile-menu-wrap {
+  position: relative;
+}
+
+.student-header-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #2d2c2b;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-header-profile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+}
+
+.student-header-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f48d4a, #e97a3e);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 1.05rem;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.student-header-avatar img,
+.student-profile-summary-avatar img,
+.student-settings-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.student-header-profile-name {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #2f2f2f;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.student-profile-actions {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 235px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 22px 50px rgba(17, 24, 39, 0.14);
+  padding: 14px 12px 10px;
+  z-index: 20;
+}
+
+.student-profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.student-profile-summary-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f48d4a, #e97a3e);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  overflow: hidden;
+}
+
+.student-profile-summary-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 1.08rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.student-profile-action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  padding: 14px 8px 12px;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: #2d2d2d;
+  text-align: left;
+  cursor: pointer;
+}
+
+.student-profile-action-btn:hover {
+  background: rgba(148, 163, 184, 0.08);
+  border-radius: 10px;
+}
+
+.student-profile-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 1.15rem;
+}
+
+.student-profile-action-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: #444;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.student-settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.15);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+
+.student-settings-panel {
+  width: min(1040px, calc(100vw - 40px));
+  background: #f5f5f5;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 0;
+  box-shadow: 0 18px 32px rgba(15, 23, 42, 0.08);
+  padding: 28px 28px 24px;
+  color: #2d2d2d;
+}
+
+.student-settings-header {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  padding-bottom: 20px;
+  margin-bottom: 26px;
+}
+
+.student-settings-header h2 {
+  margin: 0;
+  font-size: clamp(2rem, 2.2vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: #3a3a3a;
+}
+
+.student-settings-header p {
+  margin: 18px 0 0;
+  font-size: 1rem;
+  color: rgba(45, 45, 45, 0.7);
+}
+
+.student-settings-content {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 50px;
+  align-items: start;
+}
+
+.student-settings-image-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.student-settings-avatar {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: #d8d8d8;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin: 10px 0 28px;
+}
+
+.student-settings-avatar-placeholder {
+  font-size: 4.5rem;
+  color: rgba(60, 60, 60, 0.7);
+}
+
+.student-settings-picker {
+  border: none;
+  background: transparent;
+  color: #2d2d2d;
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.student-settings-hint {
+  margin: 8px 0 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: rgba(45, 45, 45, 0.8);
+}
+
+.student-settings-form-column {
+  padding-top: 8px;
+}
+
+.student-settings-form-column form {
+  display: grid;
+  gap: 16px;
+}
+
+.student-settings-label {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #f28b48;
+}
+
+.required-mark {
+  color: #f28b48;
+}
+
+.student-settings-form-column input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.18);
+  background: transparent;
+  padding: 8px 0 12px;
+  font-size: 1.26rem;
+  color: #2d2d2d;
+  outline: none;
+}
+
+.student-settings-form-column input:focus {
+  border-bottom-color: rgba(242, 139, 72, 0.7);
+}
+
+.student-settings-error {
+  color: #c62828;
+  font-size: 0.9rem;
+}
+
+.student-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.student-settings-submit {
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e68046, #db7135);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  padding: 16px 34px;
+  min-width: 180px;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(219, 113, 53, 0.22);
+}
+
+@media (max-width: 760px) {
+  .student-settings-content {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .student-settings-panel {
+    padding: 18px 18px 20px;
+  }
+
+  .student-header-profile {
+    max-width: 100%;
+  }
+
+  .student-header-profile-name {
+    max-width: 130px;
+  }
+}

@@ -1,0 +1,252 @@
+.teacher-wizard {
+  color: rgba(255, 255, 255, 0.94);
+  text-align: left;
+}
+
+.teacher-wizard-heading {
+  text-align: center;
+}
+
+.teacher-wizard-back {
+  display: block;
+  margin: 0 auto 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a9b8ff;
+  font-size: 0.9rem;
+}
+
+.teacher-wizard-eyebrow {
+  margin: 0 0 6px;
+  color: #8ca0ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.teacher-wizard-heading h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.65rem;
+}
+
+.teacher-wizard-heading > p:last-child {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.88rem;
+}
+
+.teacher-wizard-stepper {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(44px, 1fr));
+  gap: 5px;
+  margin: 22px 0;
+  padding: 0 0 10px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.teacher-wizard-stepper li {
+  min-width: 44px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+
+.teacher-wizard-stepper li > span {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  font-size: 0.78rem;
+}
+
+.teacher-wizard-stepper li small {
+  max-width: 70px;
+  font-size: 0.65rem;
+  line-height: 1.2;
+}
+
+.teacher-wizard-stepper li.current {
+  color: #fff;
+}
+
+.teacher-wizard-stepper li.current > span,
+.teacher-wizard-stepper li.complete > span {
+  border-color: #8ca0ff;
+  background: #5368df;
+  color: #fff;
+}
+
+.teacher-wizard-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.teacher-wizard-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  margin-bottom: 15px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.teacher-wizard-field > span b {
+  color: #ff9d73;
+}
+
+.teacher-wizard-field input,
+.teacher-wizard-field select,
+.teacher-wizard-field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.045);
+  color: #fff;
+  padding: 11px 12px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.teacher-wizard-field select option {
+  color: #17202a;
+}
+
+.teacher-wizard-field input:focus,
+.teacher-wizard-field select:focus,
+.teacher-wizard-field textarea:focus {
+  border-color: #8799ff;
+  box-shadow: 0 0 0 3px rgba(135, 153, 255, 0.12);
+}
+
+.teacher-wizard-field input[aria-invalid='true'],
+.teacher-wizard-field select[aria-invalid='true'],
+.teacher-wizard-field textarea[aria-invalid='true'] {
+  border-color: #f07575;
+}
+
+.teacher-wizard-field textarea {
+  resize: vertical;
+}
+
+.teacher-wizard-field input[type='file'] {
+  padding: 9px;
+  font-size: 0.78rem;
+}
+
+.teacher-wizard-field-wide {
+  grid-column: 1 / -1;
+}
+
+.teacher-wizard-file-name,
+.teacher-wizard-file-note {
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.teacher-wizard-error {
+  color: #ff9a9a;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.teacher-wizard-save-error {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+}
+
+.teacher-wizard-review {
+  display: grid;
+  gap: 0;
+}
+
+.teacher-wizard-review > p {
+  margin: 0 0 10px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.88rem;
+}
+
+.teacher-wizard-review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.85rem;
+}
+
+.teacher-wizard-review-row span {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.teacher-wizard-review-row strong {
+  max-width: 65%;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-weight: 600;
+}
+
+.teacher-wizard-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.teacher-wizard-actions button {
+  min-height: 44px;
+  border-radius: 9px;
+  padding: 0 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.teacher-wizard-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.teacher-wizard-secondary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.teacher-wizard-primary {
+  margin-left: auto;
+  border: 0;
+  background: linear-gradient(135deg, #7186ff, #5368df);
+  color: #fff;
+}
+
+.teacher-wizard-primary:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+@media (max-width: 560px) {
+  .teacher-wizard-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-wizard-field-wide {
+    grid-column: auto;
+  }
+
+  .teacher-wizard-stepper {
+    grid-template-columns: repeat(10, 52px);
+  }
+}
